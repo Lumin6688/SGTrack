@@ -1,0 +1,10 @@
+registry:
+- ./sgtrack_b256_ar.ini
+- ./sgtrack_b384_ar.ini
+- ./sgtrack_l256_ar.ini
+- ./sgtrack_l384_ar.ini
+- ./sgtrack_b256.ini
+- ./sgtrack_b384.ini
+- ./sgtrack_l256.ini
+- ./sgtrack_l384.ini
+stack: vot2020
