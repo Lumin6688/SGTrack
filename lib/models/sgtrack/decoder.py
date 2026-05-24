@@ -36,29 +36,22 @@ class DecoderEmbeddings(nn.Module):
         return embeddings
 
 class FeatureReconstructor(nn.Module):
-    """
-    基于滑动窗口平均的特征重构模块（FRM）。
-    通过利用前 T 帧的搜索图像特征进行特征恢复，以增强目标的时间一致性。
-    """
+
     def __init__(self, d_model, history_size=5, alpha=0.5):
-        """
-        d_model: 特征维度
-        history_size: 滑动窗口 T，即存储的历史帧数量
-        alpha: 历史特征的权重（0~1），alpha 越大，历史信息影响越大
-        """
+
         super().__init__()
         self.d_model = d_model
         self.history_size = history_size
         self.alpha = alpha
 
-        # 用于存储历史搜索图像特征的缓冲区（FIFO 队列）   
+   
         self.history_buffer = deque(maxlen=history_size)
 
-        # 线性投影层
+ 
         self.proj = nn.Linear(d_model, d_model)
         self.norm = nn.LayerNorm(d_model)
 
-        # 特征恢复网络（局部特征增强）
+
         self.refine = nn.Sequential(
             nn.Conv1d(d_model, d_model, kernel_size=3, padding=1, groups=d_model),
             nn.ReLU(),
@@ -68,31 +61,31 @@ class FeatureReconstructor(nn.Module):
 
     def forward(self, x):
         """
-        x: (N, B, C) - 当前帧的搜索图像特征（已经被掩码）
-        Returns: (N, B, C) - 经过重构的特征
+        x: (N, B, C) - 
+        Returns: (N, B, C) - 
         """
-        N, B, C = x.shape  # N=序列长度, B=批次大小, C=特征维度
+        N, B, C = x.shape  # 
 
-        # 计算历史特征均值       
+        #       
         if len(self.history_buffer) > 0:
             hist_features = torch.stack(list(self.history_buffer), dim=0).mean(dim=0)  # (N, B, C)
         else:
-            hist_features = torch.zeros_like(x)  # 如果没有历史信息，则初始化为 0
+            hist_features = torch.zeros_like(x)  
 
-        # 计算融合后的特征
-        x_fused = x + self.alpha * hist_features  # 结合历史信息
+       
+        x_fused = x + self.alpha * hist_features 
 
-        # 更新历史缓冲区（先进先出 FIFO）
-        self.history_buffer.append(x.detach())  # 只存储 `x` 的梯度分离版本，防止梯度传播到过去
+        
+        self.history_buffer.append(x.detach())  
 
-       # 线性投影 + 归一化
+       
         x_fused = self.proj(x_fused)
         x_fused = self.norm(x_fused)
 
-        # 调整数据格式 (B, C, N) 以适配卷积
+        
         x_fused = x_fused.permute(1, 2, 0)
-        x_fused = self.refine(x_fused)  # 局部特征恢复
-        x_fused = x_fused.permute(2, 0, 1)  # 变回 (N, B, C)
+        x_fused = self.refine(x_fused)  
+        x_fused = x_fused.permute(2, 0, 1)  
 
         return x_fused
 
@@ -117,7 +110,7 @@ class SgTrackDecoder(nn.Module):
                                           return_intermediate=return_intermediate_dec)
 
         # self.reconstruction_layer = nn.Linear(d_model, d_model)
-        # self.prev_memory = None  # 初始为空，推理时动态填充  
+        # self.prev_memory = None   
          
         # self.feature_reconstructor = FeatureReconstructor(d_model,history_size, alpha)
         self._reset_parameters()
@@ -141,7 +134,7 @@ class SgTrackDecoder(nn.Module):
         memory = src
  
         # memory = self.feature_reconstructor(src)
-        # 进行时间感知重构，使 memory 更稳定       
+         
         # memory = self.temporal_feature_reconstruction(memory)
 
         tgt_mask = generate_square_subsequent_mask(len(tgt)).to(tgt.device) #generate the causal mask
@@ -152,16 +145,13 @@ class SgTrackDecoder(nn.Module):
         return hs.transpose(1, 2)
 
     def temporal_feature_reconstruction(self, memory):
-        """
-        对 memory 进行时间特征重构，确保搜索图像的目标特征在时间维度上的一致性
-        memory: 编码器提取的搜索图像特征 (N, B, C)
-        """
-        # residual = self.reconstruction_layer(memory - self.prev_memory)  # 计算特征修正项
-        # self.prev_memory = memory.detach()  # 更新 prev_memory
-        # return memory + residual  # 进行特征修正
+        
+        # residual = self.reconstruction_layer(memory - self.prev_memory)  
+        # self.prev_memory = memory.detach()  
+        # return memory + residual  
         if self.prev_memory is None or self.prev_memory.shape != memory.shape:
-            self.prev_memory = memory.detach()  # 初始化或维度不匹配，直接赋值
-            return memory  # 第一帧或尺寸不一致，不做修正
+            self.prev_memory = memory.detach()  
+            return memory  
         residual = self.reconstruction_layer(memory - self.prev_memory)
         self.prev_memory = memory.detach()
         return memory + residual
@@ -173,7 +163,7 @@ class SgTrackDecoder(nn.Module):
         n, bs, c = src.shape #256,1,256
         memory=src
         # if self.prev_memory is None or self.prev_memory.shape != memory.shape:
-        #     self.prev_memory = memory.detach()  # 第一次或尺寸不一致时，仅记录不修正
+        #     self.prev_memory = memory.detach()  
         # else:
         #     memory = self.temporal_feature_reconstruction(memory)
         
