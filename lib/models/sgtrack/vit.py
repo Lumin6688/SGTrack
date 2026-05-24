@@ -136,11 +136,7 @@ class Attention(nn.Module):
         q, k, v = qkv[0], qkv[1], qkv[2]   # make torchscript happy (cannot use tensor as tuple)
         # search_feat_len = model.num_patches_search
 
-        # attn = (q @ k.transpose(-2, -1)) * self.scale
-        # attn = attn.softmax(dim=-1)
-        # attn = self.attn_drop(attn)
-        
-        # x = (attn @ v).transpose(1, 2).reshape(B, N, C)
+
         x = self.grm_attn(q, k, v, self.num_patches_search)
         x = self.proj(x)
         x = self.proj_drop(x)
@@ -344,21 +340,21 @@ def resize_pos_embed(model, checkpoint):
     if checkpoint_pos_embed.shape[1] != model_pos_embed.shape[1]:
         print(f"Resizing pos_embed from {checkpoint_pos_embed.shape} to {model_pos_embed.shape}")
 
-        # 获取 CLS token
-        cls_token = checkpoint_pos_embed[:, :1, :]  # �?CLS token
-        pos_tokens = checkpoint_pos_embed[:, 1:, :]  # 剩下的是普�?patch tokens
+        
+        cls_token = checkpoint_pos_embed[:, :1, :]  
+        pos_tokens = checkpoint_pos_embed[:, 1:, :]  
 
-        # 计算旧的 & 新的 grid_size
-        old_size = int((pos_tokens.shape[1]) ** 0.5)  # �?grid size
-        new_size = int((model_pos_embed.shape[1] - 1) ** 0.5)  # 目标 grid size
+        
+        old_size = int((pos_tokens.shape[1]) ** 0.5)  
+        new_size = int((model_pos_embed.shape[1] - 1) ** 0.5)  
 
         print(f"Resizing position embeddings from {old_size}x{old_size} to {new_size}x{new_size}")
 
-        # 调整 shape 以便插�?        pos_tokens = pos_tokens.reshape(1, old_size, old_size, -1).permute(0, 3, 1, 2)
+                pos_tokens = pos_tokens.reshape(1, old_size, old_size, -1).permute(0, 3, 1, 2)
         new_pos_tokens = F.interpolate(pos_tokens, size=(new_size, new_size), mode='bicubic', align_corners=False)
         new_pos_tokens = new_pos_tokens.permute(0, 2, 3, 1).reshape(1, new_size * new_size, -1)
 
-        # 重新拼接 CLS token
+        
         new_pos_embed = torch.cat([cls_token, new_pos_tokens], dim=1)
         checkpoint['model']['pos_embed'] = new_pos_embed
 
