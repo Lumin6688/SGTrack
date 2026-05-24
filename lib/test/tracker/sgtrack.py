@@ -29,9 +29,9 @@ class SGTRACK(BaseTracker):
             for k in unexpected_keys:
                 print("  ", k)    
         if not missing_keys and not unexpected_keys:
-            print("�?Model and checkpoint perfectly match.")
+            print("Model and checkpoint perfectly match.")
         else:
-            print("⚠️  Mismatch between model and checkpoint!")        
+            print("Mismatch between model and checkpoint!")        
 
 
 
@@ -53,7 +53,7 @@ class SGTRACK(BaseTracker):
         self.frame_id = 0
 
         if self.debug:
-            #print("jjj")
+            
             self.save_dir = '<DATASET_ROOT>/LaSOT/turtle/turtle-9/img'
             if not os.path.exists(self.save_dir):
                 os.makedirs(self.save_dir)
