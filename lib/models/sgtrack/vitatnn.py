@@ -12,7 +12,7 @@ import torch.nn.functional as F
 from timm.models.helpers import named_apply, adapt_input_conv
 from timm.models.layers import Mlp, DropPath, trunc_normal_, lecun_normal_
 
-from lib.models.layers.patch_embed import PatchEmbed
+
 from lib.models.sgtrack.base_backbone import BaseBackbone
 from timm.models.registry import register_model
 
