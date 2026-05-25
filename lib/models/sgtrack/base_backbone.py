@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 from timm.models.layers import to_2tuple
 
-from lib.models.layers.patch_embed import PatchEmbed
+
 from lib.models.sgtrack.utils import combine_tokens, recover_tokens
 
 
