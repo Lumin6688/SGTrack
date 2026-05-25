@@ -146,15 +146,15 @@ class SgTrackDecoder(nn.Module):
 
     def temporal_feature_reconstruction(self, memory):
         
-        # residual = self.reconstruction_layer(memory - self.prev_memory)  
-        # self.prev_memory = memory.detach()  
-        # return memory + residual  
-        if self.prev_memory is None or self.prev_memory.shape != memory.shape:
-            self.prev_memory = memory.detach()  
-            return memory  
-        residual = self.reconstruction_layer(memory - self.prev_memory)
-        self.prev_memory = memory.detach()
-        return memory + residual
+        residual = self.reconstruction_layer(memory - self.prev_memory)  
+        self.prev_memory = memory.detach()  
+        return memory + residual  
+        # if self.prev_memory is None or self.prev_memory.shape != memory.shape:
+        #     self.prev_memory = memory.detach()  
+        #     return memory  
+        # residual = self.reconstruction_layer(memory - self.prev_memory)
+        # self.prev_memory = memory.detach()
+        # return memory + residual
 
 
     def inference(self, src, pos_embed, seq, vocab_embed,
