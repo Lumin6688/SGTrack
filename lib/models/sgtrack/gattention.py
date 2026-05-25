@@ -102,8 +102,7 @@ class GRMAttention(nn.Module):
     def forward(self, q, k, v, search_feat_len, threshold=0., ratio=0.):
         B, hn, N, dim = q.shape
         X = q.reshape(B, N, -1)
-        # print("gggg")
-
+        
         if self.divide:
             tgt_rep = X[:, :-search_feat_len]
             tgt_rep = F.adaptive_max_pool1d(tgt_rep.transpose(1, 2), output_size=1).transpose(1, 2)
