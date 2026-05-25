@@ -127,17 +127,15 @@ class Attention(nn.Module):
         self.attn_drop = nn.Dropout(attn_drop)
         self.proj = nn.Linear(dim, dim)
         self.proj_drop = nn.Dropout(proj_drop)
-        self.grm_attn = GRMAttention(dim=dim, num_heads=num_heads, qkv_bias=qkv_bias,
-                                                       attn_drop=attn_drop, divide=divide)
 
     def forward(self, x):
         B, N, C = x.shape
         qkv = self.qkv(x).reshape(B, N, 3, self.num_heads, C // self.num_heads).permute(2, 0, 3, 1, 4)
         q, k, v = qkv[0], qkv[1], qkv[2]   # make torchscript happy (cannot use tensor as tuple)
         # search_feat_len = model.num_patches_search
-
-
-        x = self.grm_attn(q, k, v, self.num_patches_search)
+        attn = (q @ k.transpose(-2, -1)) * self.scale
+        attn = attn.softmax(dim=-1)
+        attn = self.attn_drop(attn)
         x = self.proj(x)
         x = self.proj_drop(x)
         return x
