@@ -4,7 +4,6 @@ Encoder modules: we use ViT for the encoder.
 import os
 from torch import nn
 from lib.utils.misc import is_main_process
-from lib.models.sgtrack import vit as vit_module
 
 
 
@@ -49,13 +48,13 @@ class Encoder(EncoderBase):
         current_dir = os.path.dirname(os.path.abspath(__file__))
         pretrained_path = os.path.join(current_dir, '../../../pretrained_models')
         pretrained = os.path.join(pretrained_path, cfg.MODEL.ENCODER.PRETRAIN_FILE)
-        if "vit" in name.lower():
-            encoder = getattr(vit_module, name)(pretrained=pretrained, pretrain_type=pretrain_type,
-                                                       search_size=search_size, template_size=template_size,
-                                                       search_number=search_number, template_number=template_number,
-                                                       drop_path_rate=cfg.MODEL.ENCODER.DROP_PATH,
-                                                       use_checkpoint=cfg.MODEL.ENCODER.USE_CHECKPOINT
-                                                      )
+        # if "vit" in name.lower():
+        #     encoder = getattr(vit_module, name)(pretrained=pretrained, pretrain_type=pretrain_type,
+        #                                                search_size=search_size, template_size=template_size,
+        #                                                search_number=search_number, template_number=template_number,
+        #                                                drop_path_rate=cfg.MODEL.ENCODER.DROP_PATH,
+        #                                                use_checkpoint=cfg.MODEL.ENCODER.USE_CHECKPOINT
+        #                                               )
         # if "vit" in name.lower():
         #     encoder = getattr(vit_module, name)(pretrained=is_main_process(), pretrain_type=pretrain_type,
         #                                                search_size=search_size, template_size=template_size,
